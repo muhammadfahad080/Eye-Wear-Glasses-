@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>ZeeFee | Premium Eyewear Try-On & Shop</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #ffffff; color: #1a1a1a; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .delivery-banner {
+      background: #0f0f0f; color: white; text-align: center;
+      padding: 0.85rem 1rem; font-size: 0.92rem; font-weight: 500;
+      letter-spacing: 0.3px; border-radius: 14px; margin-bottom: 1.8rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .delivery-banner span.sep { opacity: 0.4; margin: 0 0.6rem; }
+    .delivery-banner .off-badge {
+      background: #e53935; padding: 0.15rem 0.55rem; border-radius: 6px;
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 2rem; border-bottom: 1px solid #eaeaea; margin-bottom: 2rem;
+    }
+    .logo { font-size: 2.2rem; font-weight: 600; letter-spacing: -0.5px; color: #0f0f0f; }
+    .logo span { font-weight: 300; color: #555; }
+    .nav-links { display: flex; gap: 2.5rem; font-weight: 500; color: #2c2c2c; }
+    .nav-links a { text-decoration: none; color: inherit; transition: opacity 0.2s ease; }
+    .nav-links a:hover { opacity: 0.6; }
+    .header-actions { display: flex; align-items: center; gap: 0.3rem; }
+    .icon-btn {
+      background: none; border: none; position: relative; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; border-radius: 50%;
+      transition: background 0.2s; color: #0f0f0f;
+    }
+    .icon-btn:hover { background: #f2f2f2; }
+    .icon-btn svg { width: 22px; height: 22px; }
+    .cart-btn {
+      background: none; border: none; position: relative; cursor: pointer;
+      display: flex; align-items: center; gap: 0.4rem; font-weight: 500;
+      color: #0f0f0f; font-size: 1rem; padding: 0.5rem 0.8rem; border-radius: 40px; transition: background 0.2s;
+    }
+    .cart-btn:hover { background: #f2f2f2; }
+    .cart-count {
+      background: #0f0f0f; color: white; font-size: 0.7rem; font-weight: 600;
+      width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; position: absolute; top: -4px; right: -2px;
+    }
+    .search-bar {
+      display: none; padding: 0.8rem 1.5rem; border-bottom: 1px solid #eaeaea; margin-bottom: 1.5rem;
+    }
+    .search-bar.active { display: block; }
+    .search-bar input {
+      width: 100%; padding: 0.7rem 1rem; border-radius: 14px; border: 1.5px solid #e0e0e0;
+      font-size: 0.95rem; outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .search-bar input:focus { border-color: #0f0f0f; }
+    .search-bar input::placeholder { color: #aaa; }
+    .hero-360 {
+      position: relative; margin-bottom: 4rem; border-radius: 28px; overflow: hidden;
+      background: linear-gradient(135deg, #f5f5f5 0%, #eaeaea 100%);
+      min-height: 380px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center;
+    }
+    .hero-360 canvas {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: grab;
+    }
+    .hero-360 canvas:active { cursor: grabbing; }
+    .hero-title {
+      font-size: 1.8rem; font-weight: 500; letter-spacing: -0.5px;
+      position: relative; z-index: 2; pointer-events: none; margin-bottom: 0.5rem;
+    }
+    .hint-text {
+      font-size: 0.8rem; color: #999; position: relative; z-index: 2; pointer-events: none;
+    }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2.5rem; margin-top: 2rem; }
+    .card {
+      background: #f9f9f9; border-radius: 24px; overflow: hidden; position: relative;
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1.2), box-shadow 0.3s ease;
+      box-shadow: 0 10px 25px -8px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 25px 40px -12px rgba(0,0,0,0.15); }
+    .img-wrapper {
+      width: 100%; aspect-ratio: 1 / 1; background: #f0f0f0; overflow: hidden;
+      position: relative; perspective: 900px;
+    }
+    .img-wrapper img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1), filter 0.3s ease;
+      transform-style: preserve-3d;
+    }
+    .card:hover .img-wrapper img {
+      transform: rotateY(-14deg) rotateX(4deg) scale(1.04);
+    }
+    .stock-badge {
+      position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(6px); padding: 0.3rem 0.8rem; border-radius: 20px;
+      font-size: 0.7rem; font-weight: 600; z-index: 3; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .low-stock { color: #c44; }
+    .in-stock { color: #2e7d32; }
+    .out-stock { color: #999; }
+    .color-swatches { display: flex; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
+    .color-swatch {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: 0.2s; box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .color-swatch.active { border-color: #0f0f0f; transform: scale(1.15); }
+    .card-info {
+      padding: 1rem 1.2rem 1rem; background: #ffffff; flex: 1;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card-title { font-weight: 600; font-size: 1.1rem; margin-bottom: 0.2rem; }
+    .card-price { color: #444; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .card-price .old-price {
+      text-decoration: line-through; color: #aaa; font-size: 0.85rem; font-weight: 400; margin-right: 0.4rem;
+    }
+    .card-price .off-tag {
+      background: #fce4ec; color: #c62828; font-size: 0.7rem; font-weight: 700;
+      padding: 0.1rem 0.4rem; border-radius: 5px; margin-left: 0.3rem; vertical-align: middle;
+    }
+    .btn-group { display: flex; gap: 0.5rem; align-items: center; }
+    .btn-try, .btn-shop {
+      flex: 1; border-radius: 50px; font-weight: 600; font-size: 0.82rem; letter-spacing: 0.3px;
+      cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center;
+      justify-content: center; gap: 0.3rem; padding: 0.7rem 0.6rem; border: none;
+    }
+    .btn-try { background: #0f0f0f; color: white; }
+    .btn-try:hover { background: #2b2b2b; transform: scale(1.02); }
+    .btn-shop { background: white; border: 1.5px solid #0f0f0f; color: #0f0f0f; }
+    .btn-shop:hover { background: #0f0f0f; color: white; transform: scale(1.02); }
+    .btn-try:active, .btn-shop:active { transform: scale(0.97); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f0f0f; color: white; padding: 0.8rem 1.8rem; border-radius: 40px;
+      font-size: 0.9rem; font-weight: 500; opacity: 0; transition: opacity 0.25s ease, bottom 0.25s ease;
+      z-index: 2000; pointer-events: none; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; bottom: 30px; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px); z-index: 1000; align-items: center;
+      justify-content: center; flex-direction: column;
+    }
+    .modal.active { display: flex; }
+    .tryon-container {
+      position: relative; width: 90vw; max-width: 500px; aspect-ratio: 4 / 5;
+      background: #000; border-radius: 32px; overflow: hidden; box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+    }
+    #cameraFeed { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .glasses-overlay {
+      position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+      width: 55%; cursor: grab; user-select: none; touch-action: none; z-index: 10;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+      transition: filter 0.3s ease;
+    }
+    .glasses-overlay:active { cursor: grabbing; }
+    .controls {
+      margin-top: 1.5rem; display: flex; gap: 1.5rem; align-items: center;
+      background: rgba(255,255,255,0.12); padding: 0.9rem 1.8rem; border-radius: 60px;
+      backdrop-filter: blur(12px); color: white;
+    }
+    .controls label { font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; }
+    .controls input[type="range"] { width: 90px; accent-color: white; }
+    .btn-close {
+      background: white; color: #0f0f0f; border: none; padding: 0.6rem 1.8rem;
+      border-radius: 40px; font-weight: 600; cursor: pointer; margin-left: 0.5rem;
+    }
+    .btn-close:hover { background: #dddddd; }
+    .loading-text { color: white; margin-top: 1rem; font-size: 0.9rem; opacity: 0.8; }
+    .footer {
+      margin-top: 5rem; padding: 3rem 1.5rem; background: #f8f8f8; border-radius: 32px 32px 0 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem;
+    }
+    .footer-col h4 { font-weight: 600; margin-bottom: 1rem; font-size: 1rem; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.5rem; color: #555; font-size: 0.9rem; }
+    .social-icons { display: flex; gap: 1rem; margin-top: 0.5rem; }
+    .social-icons svg { width: 24px; height: 24px; fill: #0f0f0f; transition: opacity 0.2s; }
+    .social-icons a:hover svg { opacity: 0.7; }
+    .payment-label { font-size: 0.85rem; color: #777; margin-top: 1.2rem; margin-bottom: 0.6rem; }
+    .payment-icons { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .pay-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; border-radius: 10px; font-size: 0.6rem;
+      font-weight: 700; color: white; letter-spacing: -0.2px; text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s;
+    }
+    .pay-icon:hover { transform: scale(1.1); }
+    .pay-jazz { background: linear-gradient(135deg, #e4002b, #c4001f); }
+    .pay-easy { background: linear-gradient(135deg, #36b37e, #2d9a6a); }
+    .pay-bank { background: linear-gradient(135deg, #1a56db, #1648b8); }
+    .pay-sadapay { background: linear-gradient(135deg, #6c3baa, #5a2d94); }
+    .pay-nayapay { background: linear-gradient(135deg, #00875a, #006b48); }
+    .email-link { color: #0f0f0f; text-decoration: underline; font-weight: 500; }
+    .no-results {
+      text-align: center; padding: 3rem 1rem; color: #999; font-size: 1.1rem;
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 600px) {
+      .header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .nav-links { gap: 1.2rem; }
+      .controls { flex-wrap: wrap; justify-content: center; }
+      .btn-group { flex-direction: column; }
+      .hero-360 { min-height: 280px; }
+      .delivery-banner { font-size: 0.82rem; padding: 0.7rem 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="delivery-banner">
+      🚚 All Over Delivery Pakistan — FREE
+      <span class="sep">|</span>
+      <span class="off-badge">15% OFF</span> on All Eyewear
+    </div>
+
+    <header class="header">
+      <div class="logo">ZeeFee <span>Eyewear</span></div>
+      <nav class="nav-links">
+        <a href="#">Glasses</a>
+        <a href="#">Sunglasses</a>
+        <a href="#">Try On</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="searchToggle" title="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="cart-btn" id="cartButton">
+          🛒 Cart <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="Search glasses... e.g. Aviator, Round, Cat-Eye">
+    </div>
+
+    <div class="hero-360" id="heroSection">
+      <canvas id="glassesCanvas"></canvas>
+      <h2 class="hero-title">Move cursor — glasses follow you</h2>
+      <p class="hint-text">↔ Drag to rotate • Scroll to zoom</p>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="tryonModal">
+    <div class="tryon-container">
+      <video id="cameraFeed" autoplay playsinline></video>
+      <img id="glassesOverlay" class="glasses-overlay" src="" alt="Glasses overlay" draggable="false" />
+    </div>
+    <div class="controls">
+      <label>Size <input type="range" id="sizeSlider" min="30" max="80" value="55" step="1"></label>
+      <button class="btn-close" id="closeModal">✕ Close</button>
+    </div>
+    <div class="loading-text" id="cameraStatus">Starting camera...</div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-col">
+      <h4>ZeeFee</h4>
+      <ul>
+        <li>Premium Eyewear since 2026</li>
+        <li>📍 New York / Lahore</li>
+        <li><a href="mailto:hello@zeefee.com" class="email-link">hello@zeefee.com</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Customer Service</h4>
+      <ul>
+        <li>Contact Us</li>
+        <li>Shipping & Returns</li>
+        <li>FAQ</li>
+        <li>Store Locator</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Customized Service</h4>
+      <ul>
+        <li>Virtual Try-On</li>
+        <li>Lens Guide</li>
+        <li>Frame Adjustment</li>
+        <li>Blue Light Protection</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Follow Us</h4>
+      <div class="social-icons">
+        <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0 1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0 1 7.8,2M7.6,4A3.6,3.6 0 0 0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0 0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0 1 18.5,6.75A1.25,1.25 0 0 1 17.25,8A1.25,1.25 0 0 1 16,6.75A1.25,1.25 0 0 1 17.25,5.5M12,7A5,5 0 0 1 17,12A5,5 0 0 1 12,17A5,5 0 0 1 7,12A5,5 0 0 1 12,7M12,9A3,3 0 0 0 9,12A3,3 0 0 0 12,15A3,3 0 0 0 15,12A3,3 0 0 0 12,9Z"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96A10 10 0 0 0 22 12.06C22 6.53 17.5 2.04 12 2.04Z"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M12.53.02C13.84.02 15.14.02 16.44.02C16.44 1.42 16.45 2.82 16.44 4.22C17.61 4.34 18.79 4.22 19.93 4.59C20.83 5.05 21.44 5.91 21.72 6.87C21.9 7.57 21.98 8.3 21.99 9.01C20.69 9.01 19.38 9.02 18.08 9C17.96 8.19 17.81 7.37 17.38 6.67C16.67 5.68 15.44 5.24 14.27 5.33C12.68 5.39 11.21 6.58 10.89 8.12C10.66 9.18 10.79 10.37 11.41 11.23C12.11 12.12 13.33 12.5 14.44 12.38C15.04 12.33 15.62 12.16 16.19 12.05C16.44 13.35 16.43 14.67 16.44 16C15.73 16.13 15 16.19 14.28 16.13C12.26 16.03 10.32 15.1 9.15 13.57C7.99 11.97 7.6 9.82 8.14 7.88C8.71 5.88 10.22 4.15 12.28 3.45C12.94 3.22 13.63 3.11 14.33 3.04C13.73 2.04 13.13 1.03 12.53.02Z"/></svg></a>
+      </div>
+      <div class="payment-label">Bank & Online Payment</div>
+      <div class="payment-icons">
+        <div class="pay-icon pay-jazz" title="JazzCash">Jazz<br>Cash</div>
+        <div class="pay-icon pay-easy" title="EasyPaisa">Easy<br>Paisa</div>
+        <div class="pay-icon pay-bank" title="Bank Transfer">Bank<br>Transfer</div>
+        <div class="pay-icon pay-sadapay" title="SadaPay">Sada<br>Pay</div>
+        <div class="pay-icon pay-nayapay" title="NayaPay">Naya<br>Pay</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================
+       3D GLASSES — Follows Cursor Anywhere
+       ============================================ */
+    (function(){
+      var canvas = document.getElementById('glassesCanvas');
+      var ctx = canvas.getContext('2d');
+      var heroSection = document.getElementById('heroSection');
+      var W, H, targetX, targetY;
+      var smoothX, smoothY;
+      var rotY = 0.5, rotX = -0.15;
+      var autoSpeed = 0.004;
+      var dragging = false, lmx = 0, lmy = 0;
+      var momX = 0, momY = 0;
+      var SEG = 40;
+      var scale = 1.0;
+      var mouseInside = false;
+
+      function resizeCanvas() {
+        var rect = heroSection.getBoundingClientRect();
+        W = Math.floor(rect.width * 2);
+        H = Math.floor(rect.height * 2);
+        canvas.width = W; canvas.height = H;
+        targetX = W / 2; targetY = H / 2;
+        smoothX = targetX; smoothY = targetY;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function lensPts(cx, rx, ry, zo){
+        zo = zo || 0; var p = [];
+        for(var i = 0; i < SEG; i++){
+          var a = (i / SEG) * Math.PI * 2;
+          p.push([cx + Math.cos(a)*rx, Math.sin(a)*ry, 0.06 + zo]);
+        }
+        return p;
+      }
+      function bridgePts(){
+        var p = [];
+        for(var i = 0; i <= 14; i++){
+          var t = i / 14;
+          var x1 = -1.3 + 0.82*0.55, x2 = 1.3 - 0.82*0.55;
+          p.push([x1 + (x2-x1)*t, -0.98*0.45 - Math.sin(t*Math.PI)*0.24, 0.06]);
+        }
+        return p;
+      }
+      function nosePadPts(){
+        return [
+          [[-0.82, -0.18, 0.06], [-0.76, 0.18, -0.02], [-0.70, -0.18, 0.06]],
+          [[0.70, -0.18, 0.06], [0.76, 0.18, -0.02], [0.82, -0.18, 0.06]]
+        ];
+      }
+      function templePts(side){
+        var p = [], sx = side === 'L' ? -1.3 - 0.82 : 1.3 + 0.82;
+        var dir = side === 'L' ? -1 : 1;
+        for(var i = 0; i <= 22; i++){
+          var t = i / 22;
+          var x = sx + dir * 0.08 * t, y = t * t * 0.38, z = -t * 3.2;
+          if(t > 0.82){ var ht = (t - 0.82) / 0.18; y += ht * ht * 0.3; }
+          p.push([x, y, z]);
+        }
+        return p;
+      }
+      function rot(p){
+        var x=p[0], y=p[1], z=p[2];
+        var x1 = x*Math.cos(rotY) + z*Math.sin(rotY);
+        var z1 = -x*Math.sin(rotY) + z*Math.cos(rotY);
+        var y1 = y*Math.cos(rotX) - z1*Math.sin(rotX);
+        var z2 = y*Math.sin(rotX) + z1*Math.cos(rotX);
+        return [x1, y1, z2];
+      }
+      function proj(p){
+        var f = 5, z = p[2] + f, s = (f / z) * W * 0.115 * scale;
+        return [smoothX + p[0]*s, smoothY + p[1]*s, z];
+      }
+      function avgZ(pts){
+        var sum = 0;
+        for(var i = 0; i < pts.length; i++) sum += rot(pts[i])[2];
+        return sum / pts.length;
+      }
+      function tracePath(pts, close){
+        ctx.beginPath();
+        var f = proj(rot(pts[0]));
+        ctx.moveTo(f[0], f[1]);
+        for(var i = 1; i < pts.length; i++){ var p = proj(rot(pts[i])); ctx.lineTo(p[0], p[1]); }
+        if(close) ctx.closePath();
+      }
+      function drawLensFill(pts){
+        tracePath(pts, true);
+        var top = proj(rot(pts[0])), mid = proj(rot(pts[Math.floor(pts.length/2)]));
+        var g = ctx.createLinearGradient(top[0], top[1], mid[0], mid[1]);
+        g.addColorStop(0, 'rgba(190, 215, 250, 0.20)');
+        g.addColorStop(0.5, 'rgba(170, 200, 240, 0.10)');
+        g.addColorStop(1, 'rgba(155, 185, 230, 0.05)');
+        ctx.fillStyle = g; ctx.fill();
+      }
+      function drawReflection(cx3d){
+        var c = proj(rot(cx3d));
+        ctx.beginPath(); ctx.arc(c[0] - 14, c[1] - 10, 13, -0.9, 0.7);
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(c[0] - 6, c[1] - 16, 6, -0.5, 1.0);
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      function drawShadow(){
+        var g = ctx.createRadialGradient(smoothX + 5, smoothY + 40, 0, smoothX + 5, smoothY + 40, 80 * scale);
+        g.addColorStop(0, 'rgba(0,0,0,0.08)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(smoothX + 5, smoothY + 40, 90 * scale, 18 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function draw(){
+        ctx.clearRect(0, 0, W, H);
+
+        smoothX += (targetX - smoothX) * 0.08;
+        smoothY += (targetY - smoothY) * 0.08;
+
+        drawShadow();
+
+        var lO = lensPts(-1.3, 0.82, 0.98, 0), lI = lensPts(-1.3, 0.82*0.89, 0.98*0.89, -0.12);
+        var rO = lensPts(1.3, 0.82, 0.98, 0), rI = lensPts(1.3, 0.82*0.89, 0.98*0.89, -0.12);
+        var br = bridgePts(), np = nosePadPts();
+        var lt = templePts('L'), rt = templePts('R');
+        var npFlat = np[0].concat(np[1]);
+        var els = [
+          {t:'lf',p:lO,z:avgZ(lO)},{t:'lf',p:rO,z:avgZ(rO)},
+          {t:'fi',p:lI,z:avgZ(lI)},{t:'fi',p:rI,z:avgZ(rI)},
+          {t:'fo',p:lO,z:avgZ(lO)},{t:'fo',p:rO,z:avgZ(rO)},
+          {t:'br',p:br,z:avgZ(br)},{t:'np',p:np,z:avgZ(npFlat)},
+          {t:'tp',p:lt,z:avgZ(lt)},{t:'tp',p:rt,z:avgZ(rt)}
+        ];
+        els.sort(function(a,b){ return b.z - a.z; });
+        for(var e = 0; e < els.length; e++){
+          var el = els[e];
+          switch(el.t){
+            case 'lf':
+              drawLensFill(el.p);
+              drawReflection(el.p === lO ? [-1.3, -0.1, 0.06] : [1.3, -0.1, 0.06]); break;
+            case 'fi':
+              tracePath(el.p, true); ctx.strokeStyle = 'rgba(50,50,50,0.30)'; ctx.lineWidth = 1.5; ctx.stroke(); break;
+            case 'fo':
+              tracePath(el.p, true); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 4.5;
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); break;
+            case 'br':
+              tracePath(el.p, false); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke(); break;
+            case 'np':
+              for(var n = 0; n < el.p.length; n++){
+                tracePath(el.p[n], false); ctx.strokeStyle = 'rgba(50,50,50,0.45)'; ctx.lineWidth = 1.5;
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+              } break;
+            case 'tp':
+              tracePath(el.p, false); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3;
+              ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); break;
+          }
+        }
+        if(!dragging){
+          var hasMom = Math.abs(momX) > 0.0002 || Math.abs(momY) > 0.0002;
+          if(hasMom){ momX *= 0.97; momY *= 0.97; rotY += momX; rotX += momY; }
+          else { rotY += autoSpeed; }
+          rotX = Math.max(-0.7, Math.min(0.7, rotX));
+        }
+        requestAnimationFrame(draw);
+      }
+
+      heroSection.addEventListener('mousemove', function(e){
+        var rect = heroSection.getBoundingClientRect();
+        targetX = (e.clientX - rect.left) / rect.width * W;
+        targetY = (e.clientY - rect.top) / rect.height * H;
+        mouseInside = true;
+      });
+      heroSection.addEventListener('mouseleave', function(){
+        targetX = W / 2; targetY = H / 2; mouseInside = false;
+      });
+      heroSection.addEventListener('wheel', function(e){
+        e.preventDefault();
+        scale += e.deltaY > 0 ? -0.05 : 0.05;
+        scale = Math.max(0.5, Math.min(2.0, scale));
+      }, {passive: false});
+
+      canvas.addEventListener('mousedown', function(e){
+        dragging = true; lmx = e.clientX; lmy = e.clientY; momX = 0; momY = 0;
+      });
+      window.addEventListener('mousemove', function(e){
+        if(!dragging) return;
+        momX = (e.clientX - lmx) * 0.006; momY = (e.clientY - lmy) * 0.006;
+        rotY += momX; rotX += momY; rotX = Math.max(-0.7, Math.min(0.7, rotX));
+        lmx = e.clientX; lmy = e.clientY;
+      });
+      window.addEventListener('mouseup', function(){ dragging = false; });
+
+      canvas.addEventListener('touchstart', function(e){
+        e.preventDefault(); dragging = true;
+        lmx = e.touches[0].clientX; lmy = e.touches[0].clientY; momX = 0; momY = 0;
+        var rect = heroSection.getBoundingClientRect();
+        targetX = (e.touches[0].clientX - rect.left) / rect.width * W;
+        targetY = (e.touches[0].clientY - rect.top) / rect.height * H;
+      }, {passive:false});
+      canvas.addEventListener('touchmove', function(e){
+        if(!dragging) return; e.preventDefault();
+        momX = (e.touches[0].clientX - lmx) * 0.006; momY = (e.touches[0].clientY - lmy) * 0.006;
+        rotY += momX; rotX += momY; rotX = Math.max(-0.7, Math.min(0.7, rotX));
+        lmx = e.touches[0].clientX; lmy = e.touches[0].clientY;
+        var rect = heroSection.getBoundingClientRect();
+        targetX = (e.touches[0].clientX - rect.left) / rect.width * W;
+        targetY = (e.touches[0].clientY - rect.top) / rect.height * H;
+      }, {passive:false});
+      canvas.addEventListener('touchend', function(){ dragging = false; });
+
+      draw();
+    })();
+
+    /* ============================================
+       SEARCH + PRODUCT CARDS + CART + TRY-ON
+       ============================================ */
+    (function(){
+      var products = [
+        {
+          id: 1, name: "Classic Aviator",
+          origPrice: "$129", salePrice: "$110", stock: 3,
+          productImg: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&h=600&fit=crop&q=80",
+          overlayImg: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500&h=250&fit=crop&q=80",
+          colors: [
+            { name: "Black", filter: "none", bg: "#222" },
+            { name: "Red", filter: "sepia(0.6) hue-rotate(-20deg) saturate(2.5)", bg: "#c33" },
+            { name: "Blue", filter: "hue-rotate(190deg) saturate(1.8) brightness(0.9)", bg: "#336" }
+          ]
+        },
+        {
+          id: 2, name: "Round Vintage",
+          origPrice: "$149", salePrice: "$127", stock: 8,
+          productImg: "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?w=600&h=600&fit=crop&q=80",
+          overlayImg: "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?w=500&h=250&fit=crop&q=80",
+          colors: [
+            { name: "Tortoise", filter: "sepia(0.7) saturate(1.5)", bg: "#8b5a2b" },
+            { name: "Orange", filter: "sepia(0.8) hue-rotate(-10deg) saturate(3)", bg: "#f60" },
+            { name: "Green", filter: "hue-rotate(90deg) saturate(1.5) brightness(0.85)", bg: "#4a5" }
+          ]
+        },
+        {
+          id: 3, name: "Square Bold",
+          origPrice: "$139", salePrice: "$118", stock: 0,
+          productImg: "https://images.unsplash.com/photo-1591076482161-42ce6da69f67?w=600&h=600&fit=crop&q=80",
+          overlayImg: "https://images.unsplash.com/photo-1591076482161-42ce6da69f67?w=500&h=250&fit=crop&q=80",
+          colors: [
+            { name: "Matte Black", filter: "none", bg: "#111" },
+            { name: "Silver", filter: "grayscale(1) brightness(1.3)", bg: "#ccc" }
+          ]
+        },
+        {
+          id: 4, name: "Cat-Eye Chic",
+          origPrice: "$159", salePrice: "$135", stock: 5,
+          productImg: "https://images.unsplash.com/photo-1577803645773-f96470509666?w=600&h=600&fit=crop&q=80",
+          overlayImg: "https://images.unsplash.com/photo-1577803645773-f96470509666?w=500&h=250&fit=crop&q=80",
+          colors: [
+            { name: "Blush", filter: "hue-rotate(300deg) saturate(1.5) brightness(1.05)", bg: "#f9a" },
+            { name: "Lavender", filter: "hue-rotate(220deg) saturate(1.5) brightness(1.1)", bg: "#c7a" },
+            { name: "Crystal", filter: "brightness(1.2) contrast(0.9) saturate(0.3)", bg: "#ddd" }
+          ]
+        }
+      ];
+
+      var productGrid = document.getElementById('productGrid');
+      var cartCountSpan = document.getElementById('cartCount');
+      var toast = document.getElementById('toast');
+      var cart = [];
+      var cardFilters = {};
+      var cardElements = {};
+
+      function getStockHTML(stock) {
+        if (stock === 0) return '<span class="out-stock">Out of stock</span>';
+        if (stock <= 3) return '<span class="low-stock">Only ' + stock + ' left!</span>';
+        return '<span class="in-stock">In stock (' + stock + ')</span>';
+      }
+
+      products.forEach(function(prod) {
+        cardFilters[prod.id] = prod.colors[0].filter;
+        var card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.productId = prod.id;
+        card.dataset.name = prod.name.toLowerCase();
+        card.innerHTML =
+          '<div class="img-wrapper">' +
+            '<img class="product-img" src="' + prod.productImg + '" alt="' + prod.name + '" loading="lazy">' +
+            '<div class="stock-badge">' + getStockHTML(prod.stock) + '</div>' +
+          '</div>' +
+          '<div class="card-info">' +
+            '<div>' +
+              '<div class="card-title">' + prod.name + '</div>' +
+              '<div class="card-price"><span class="old-price">' + prod.origPrice + '</span>' + prod.salePrice + '<span class="off-tag">-15%</span></div>' +
+              '<div class="color-swatches" id="swatches-' + prod.id + '"></div>' +
+            '</div>' +
+            '<div class="btn-group">' +
+              '<button class="btn-try" data-overlay="' + prod.overlayImg + '">👓 Try-On</button>' +
+              '<button class="btn-shop" data-id="' + prod.id + '" data-name="' + prod.name + '" data-stock="' + prod.stock + '">🛍️ Shop Now</button>' +
+            '</div>' +
+          '</div>';
+        productGrid.appendChild(card);
+        cardElements[prod.id] = card;
+
+        var swatchContainer = card.querySelector('#swatches-' + prod.id);
+        prod.colors.forEach(function(color, index) {
+          var swatch = document.createElement('span');
+          swatch.className = 'color-swatch' + (index === 0 ? ' active' : '');
+          swatch.style.backgroundColor = color.bg;
+          swatch.title = color.name;
+          swatch.addEventListener('click', function() {
+            swatchContainer.querySelectorAll('.color-swatch').forEach(function(s){ s.classList.remove('active'); });
+            swatch.classList.add('active');
+            cardFilters[prod.id] = color.filter;
+            card.querySelector('.product-img').style.filter = color.filter;
+          });
+          swatchContainer.appendChild(swatch);
+        });
+      });
+
+      /* --- Search --- */
+      var searchToggle = document.getElementById('searchToggle');
+      var searchBar = document.getElementById('searchBar');
+      var searchInput = document.getElementById('searchInput');
+
+      searchToggle.addEventListener('click', function(){
+        searchBar.classList.toggle('active');
+        if(searchBar.classList.contains('active')) searchInput.focus();
+      });
+
+      searchInput.addEventListener('input', function(){
+        var q = searchInput.value.toLowerCase().trim();
+        var anyVisible = false;
+        products.forEach(function(prod){
+          var card = cardElements[prod.id];
+          if(q === '' || prod.name.toLowerCase().indexOf(q) !== -1){
+            card.style.display = ''; anyVisible = true;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+        var existing = productGrid.querySelector('.no-results');
+        if(existing) existing.remove();
+        if(!anyVisible && q !== ''){
+          var noRes = document.createElement('div');
+          noRes.className = 'no-results';
+          noRes.textContent = 'No glasses found for "' + q + '"';
+          productGrid.appendChild(noRes);
+        }
+      });
+
+      /* --- Cart --- */
+      function updateCartUI() {
+        var total = 0;
+        cart.forEach(function(item){ total += item.quantity; });
+        cartCountSpan.textContent = total;
+      }
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(function(){ toast.classList.remove('show'); }, 2000);
+      }
+      function addToCart(productId, productName, stock) {
+        if (stock <= 0) { showToast('⚠️ ' + productName + ' is out of stock.'); return; }
+        var existing = null;
+        for(var i = 0; i < cart.length; i++){ if(cart[i].id === productId){ existing = cart[i]; break; } }
+        if (existing) {
+          if (existing.quantity < stock) {
+            existing.quantity += 1;
+            showToast('➕ Another ' + productName + ' added (' + existing.quantity + ' in cart).');
+          } else { showToast('📦 Only ' + stock + ' left! You\'ve reached max stock.'); }
+        } else {
+          cart.push({ id: productId, name: productName, quantity: 1, stock: stock });
+          showToast('🛒 ' + productName + ' added to cart.');
+        }
+        updateCartUI();
+      }
+      document.querySelectorAll('.btn-shop').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          addToCart(parseInt(btn.dataset.id), btn.dataset.name, parseInt(btn.dataset.stock));
+        });
+      });
+      document.getElementById('cartButton').addEventListener('click', function(){
+        if (cart.length === 0) showToast('🛒 Your cart is empty.');
+        else { var items = cart.map(function(item){ return item.name + ' x' + item.quantity; }).join(', '); showToast('🛍️ Cart: ' + items); }
+      });
+
+      /* --- Try-On Modal --- */
+      var modal = document.getElementById('tryonModal');
+      var video = document.getElementById('cameraFeed');
+      var overlayImg = document.getElementById('glassesOverlay');
+      var sizeSlider = document.getElementById('sizeSlider');
+      var closeBtn = document.getElementById('closeModal');
+      var cameraStatus = document.getElementById('cameraStatus');
+      var stream = null;
+      var isDragging = false;
+      var startX, startY, initialLeft, initialTop;
+
+      document.querySelectorAll('.btn-try').forEach(function(btn){
+        btn.addEventListener('click', function(e){
+          e.stopPropagation();
+          var cardEl = btn.closest('.card');
+          var prodId = parseInt(cardEl.dataset.productId);
+          var currentFilter = cardFilters[prodId] || 'none';
+          openTryOn(btn.dataset.overlay, currentFilter);
+        });
+      });
+      function openTryOn(overlaySrc, filter) {
+        overlayImg.src = overlaySrc;
+        overlayImg.style.filter = filter === 'none' ? '' : filter;
+        overlayImg.style.width = '55%'; overlayImg.style.top = '30%';
+        overlayImg.style.left = '50%'; overlayImg.style.transform = 'translate(-50%, -50%)';
+        sizeSlider.value = 55; modal.classList.add('active'); startCamera();
+      }
+      function closeTryOn() {
+        modal.classList.remove('active'); stopCamera();
+        overlayImg.src = ''; overlayImg.style.filter = '';
+      }
+      closeBtn.addEventListener('click', closeTryOn);
+      modal.addEventListener('click', function(e){ if(e.target === modal) closeTryOn(); });
+      async function startCamera() {
+        cameraStatus.style.display = 'block'; cameraStatus.textContent = 'Starting camera...';
+        if (stream) stopCamera();
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 800 } } });
+          video.srcObject = stream;
+          video.onloadedmetadata = function(){ video.play(); cameraStatus.style.display = 'none'; };
+        } catch (err) { cameraStatus.textContent = 'Camera access denied. You can still drag the glasses.'; }
+      }
+      function stopCamera() {
+        if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; video.srcObject = null; }
+      }
+      sizeSlider.addEventListener('input', function(e){
+        overlayImg.style.width = e.target.value + '%'; overlayImg.style.transform = 'translate(-50%, -50%)';
+      });
+      overlayImg.addEventListener('mousedown', onDragStart);
+      overlayImg.addEventListener('touchstart', onDragStart, { passive: false });
+      window.addEventListener('mousemove', onDragMove);
+      window.addEventListener('touchmove', onDragMove, { passive: false });
+      window.addEventListener('mouseup', onDragEnd);
+      window.addEventListener('touchend', onDragEnd);
+      window.addEventListener('touchcancel', onDragEnd);
+      function getClientPos(e) { return e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY }; }
+      function onDragStart(e) {
+        e.preventDefault(); isDragging = true;
+        var pos = getClientPos(e); startX = pos.x; startY = pos.y;
+        var rect = overlayImg.getBoundingClientRect();
+        initialLeft = rect.left + rect.width/2; initialTop = rect.top + rect.height/2;
+        overlayImg.style.cursor = 'grabbing';
+      }
+      function onDragMove(e) {
+        if (!isDragging) return; e.preventDefault();
+        var pos = getClientPos(e); var dx = pos.x - startX; var dy = pos.y - startY;
+        var container = document.querySelector('.tryon-container'); var containerRect = container.getBoundingClientRect();
+        var newLeft = ((initialLeft - containerRect.left) + dx) / containerRect.width * 100;
+        var newTop = ((initialTop - containerRect.top) + dy) / containerRect.height * 100;
+        newLeft = Math.min(90, Math.max(10, newLeft)); newTop = Math.min(85, Math.max(10, newTop));
+        overlayImg.style.left = newLeft + '%'; overlayImg.style.top = newTop + '%'; overlayImg.style.transform = 'translate(-50%, -50%)';
+      }
+      function onDragEnd() { if (isDragging) { isDragging = false; overlayImg.style.cursor = 'grab'; } }
+      window.addEventListener('beforeunload', function(){ stopCamera(); });
+      updateCartUI();
+    })();
+  </script>
+</body>
+</html>
